@@ -20,7 +20,9 @@ jobs:
         run: curl -s -o /dev/null -w "%{http_code}\n" https://dollarclassics.com/b/gaWqx
       - run: python tools/crawl.py ${{ matrix.shard }} 10
       - uses: actions/upload-artifact@v4
-        with: { name: part-${{ matrix.shard }}, path: part-${{ matrix.shard }}.tsv }
+        with:
+          name: part-${{ matrix.shard }}
+          path: part-${{ matrix.shard }}.tsv
   merge:
     needs: crawl
     if: always()
@@ -28,7 +30,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: parts, pattern: part-*, merge-multiple: true }
+        with:
+          path: parts
+          pattern: part-*
+          merge-multiple: true
       - run: |
           cat parts/part-*.tsv | awk 'NF' >> feeds/google-merchant-top.tsv
           wc -l feeds/google-merchant-top.tsv
